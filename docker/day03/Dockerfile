@@ -1,3 +1,3 @@
 FROM nginx:alpine
-COPY . /usr/share/nginx/html/
-EXPOSE 8081
+COPY index.html /usr/share/nginx/html/
+EXPOSE 80
