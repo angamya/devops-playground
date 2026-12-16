@@ -10,7 +10,7 @@ Projekt przedstawia uruchomienie oraz konfigurację dokumentowej bazy danych **M
 
 ```text
 +-------------------------------------------------------------------+
-|                        Host (Ubuntu 20.04)                        |
+|                        Host (Ubuntu 22.04.05)                     |
 |                                                                   |
 |   Przeglądarka WWW (http://localhost:8086)                        |
 |          |                                                        |
@@ -22,7 +22,7 @@ Projekt przedstawia uruchomienie oraz konfigurację dokumentowej bazy danych **M
 |  |  +-----------------------+       +-----------------------+  |  |
 |  |  |    mongo-express      |       |       mongodb         |  |  |
 |  |  |  (Panel WWW / Admin)  | ----> |   (Baza danych NoSQL) |  |  |
-|  |  |      Port: 8086       |  TCP  |      Port: 27017      |  |  |
+|  |  |      Port: 8081       |  TCP  |      Port: 27017      |  |  |
 |  |  +-----------------------+ 27017 +-----------------------+  |  |
 |  |                                              |              |  |
 |  +----------------------------------------------|--------------+  |
@@ -57,9 +57,11 @@ Projekt przedstawia uruchomienie oraz konfigurację dokumentowej bazy danych **M
 
 ```text
 day04/
-├── docker-compose.yml   # Definicja kontenerów, sieci oraz wolumenów
+├── compose.yml          # Definicja kontenerów, sieci oraz wolumenów
 ├── .env                 # Zmienne środowiskowe (dane logowania do bazy i panelu)
 └── README.md            # Dokumentacja projektu i architektury
+-- .gitignore            # Pliki, ktore sa do zignorowania na repo
+-- .env.example          # Przykadowy plik z danymi
 ```
 
 ---

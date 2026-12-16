@@ -2,19 +2,20 @@ services:
   mongodb:
     image: mongo:8.0
     container_name: mongodb
-    ports:
-      - 27017:27017
     restart: always
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASS}
+    healthcheck:
+      test: mongosh --eval "db.adminCommand('ping')" --quiet
+      interval: 5s
     volumes:
       - dev-data:/data/db
     networks:
       - dev-net
 
   mongo-express:
-    image: mongo-express
+    image: mongo-express:1.0.2
     container_name: mongo-express
     restart: always
     ports:
@@ -25,7 +26,8 @@ services:
       ME_CONFIG_BASICAUTH_USERNAME: ${ME_USER}
       ME_CONFIG_BASICAUTH_PASSWORD: ${ME_PASS}
     depends_on:
-      - mongodb
+      mongodb:
+        condition: service_healthy
     networks:
       - dev-net
 
