@@ -1,0 +1,13 @@
+services:
+  jenkins:
+    image: jenkins/jenkins:2.595-jdk21
+    container_name: jenkins
+    restart: always
+    ports:
+      - 8080:8080
+    volumes:
+      - data:/var/jenkins_home
+
+volumes:
+  data:
+
