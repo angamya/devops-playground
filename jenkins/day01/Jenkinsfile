@@ -1,0 +1,59 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Info') {
+            steps {
+                sh '''
+                    UZYTKOWNIK=$(id -un 2>/dev/null || id -u)
+                    echo "$UZYTKOWNIK, $(hostname), [$(date +"%H:%M:%S")], katalog: $PWD"
+                    echo "Numer buildu: $BUILD_NUMBER"
+                '''
+            }
+        }
+       stage('Build') {
+              steps {
+                 sh '''
+                    {
+                    echo "Nazwa hosta: $(hostname)"
+                    echo "Data: $(date +"%H:%M:%S")"
+                    echo "Build: $BUILD_NUMBER"    
+                    }  > build-info.txt
+                '''
+            }
+        }   
+       stage('Test') {
+            steps {
+                sh '''
+                    {
+                    if [ -f "build-info.txt" ]; then
+                        echo "Plik build-info.txt istnieje."
+                    else 
+                        echo "Brak pliku."
+                        exit 1
+                    fi
+                    } 
+                '''
+                sh '''
+                    {
+                    if [ -s "build-info.txt" ]; then
+                        echo "Plik build-info.txt nie jest pusty."
+                    else 
+                        echo "Plik pusty."
+                        exit 1
+                    fi
+                    } 
+                    cat build-info.txt
+                '''
+                
+            }
+        }   
+    }
+     // zapisywanie pliku jako artefaktu builda
+    post {
+        success {
+            archiveArtifacts artifacts: 'build-info.txt', fingerprint: true
+        }
+    }
+
+}
