@@ -1,5 +1,20 @@
 pipeline {
     agent any
+    triggers {
+        pollSCM('H/2 * * * *')
+    }
+    parameters {
+        string(
+            name: 'APP_VERSION',
+            defaultValue: '1.0.0',
+            description: 'Podaj numer wersji do zbudowania'
+        )
+        choice(
+            name: 'DEPLOY_ENV',
+            choices: ['dev', 'test', 'prod'],
+            description: 'Wybierz docelowe środowisko'
+        )
+    }
 
     stages {
         stage('Info') {
@@ -11,49 +26,69 @@ pipeline {
                 '''
             }
         }
-       stage('Build') {
-              steps {
-                 sh '''
-                    {
-                    echo "Nazwa hosta: $(hostname)"
-                    echo "Data: $(date +"%H:%M:%S")"
-                    echo "Build: $BUILD_NUMBER"    
-                    }  > build-info.txt
-                '''
-            }
-        }   
-       stage('Test') {
+
+        stage('Build') {
             steps {
                 sh '''
                     {
-                    if [ -f "build-info.txt" ]; then
-                        echo "Plik build-info.txt istnieje."
-                    else 
+                        echo "Nazwa hosta: $(hostname)"
+                        echo "Data: $(date +"%H:%M:%S")"
+                        echo "Build: $BUILD_NUMBER"    
+                    } > build-info.txt
+                '''
+            }
+        }   
+
+        stage('Test') {
+            steps {
+                sh '''
+                    if [ ! -f "build-info.txt" ]; then
                         echo "Brak pliku."
                         exit 1
                     fi
-                    } 
-                '''
-                sh '''
-                    {
-                    if [ -s "build-info.txt" ]; then
-                        echo "Plik build-info.txt nie jest pusty."
-                    else 
+                    echo "Plik build-info.txt istnieje."
+
+                    if [ ! -s "build-info.txt" ]; then
                         echo "Plik pusty."
                         exit 1
                     fi
-                    } 
+                    echo "Plik build-info.txt nie jest pusty."
                     cat build-info.txt
                 '''
-                
             }
-        }   
-    }
-     // zapisywanie pliku jako artefaktu builda
-    post {
-        success {
-            archiveArtifacts artifacts: 'build-info.txt', fingerprint: true
+        }
+
+        stage('Użycie parametrów') {
+            steps {
+                sh """
+                    {
+                        echo "Buduję wersję: ${params.APP_VERSION}"
+                        echo "Wybrane środowisko: ${params.DEPLOY_ENV}"
+                    } >> build-info.txt
+                """
+            }
+        }
+
+        stage('Deploy') {
+            when {
+                expression { params.DEPLOY_ENV == 'dev' } 
+            }
+            steps {
+                echo "Wdrażam wersję ${params.APP_VERSION} na środowisko ${params.DEPLOY_ENV}"
+            }
         }
     }
 
+    post {
+        success {
+            echo "SUKCES: Pipeline zakończył się powodzeniem dla wersji ${params.APP_VERSION}."
+            archiveArtifacts artifacts: 'build-info.txt', fingerprint: true
+        }
+        failure {
+            echo "BŁĄD: Pipeline zakończył się niepowodzeniem. Sprawdź logi powyżej."
+        }
+        always {
+            echo "KONIEC: Zakończono wykonywanie pipeline'u (build #${BUILD_NUMBER})."
+        }
+    }
 }
