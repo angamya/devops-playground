@@ -1,2 +1,2 @@
 # devops-playground
-hello devops!
+Projects DevOps.
