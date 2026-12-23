@@ -1,8 +1,10 @@
 pipeline {
     agent any
+
     triggers {
         pollSCM('H/2 * * * *')
     }
+
     parameters {
         string(
             name: 'APP_VERSION',
@@ -17,6 +19,17 @@ pipeline {
     }
 
     stages {
+        stage('Walidacja') {
+            steps {
+                script {
+                    if (!(params.APP_VERSION ==~ /^\d+\.\d+\.\d+$/)) {
+                        error("BŁĄD WALIDACJI: Niepoprawny format APP_VERSION ('${params.APP_VERSION}'). Wymagany format to X.Y.Z (np. 1.0.0).")
+                    }
+                    echo "Walidacja poprawna: wersja ${params.APP_VERSION}"
+                }
+            }
+        }
+
         stage('Info') {
             steps {
                 sh '''
@@ -33,11 +46,22 @@ pipeline {
                     {
                         echo "Nazwa hosta: $(hostname)"
                         echo "Data: $(date +"%H:%M:%S")"
-                        echo "Build: $BUILD_NUMBER"    
+                        echo "Build: $BUILD_NUMBER"
                     } > build-info.txt
                 '''
             }
-        }   
+        }
+
+        stage('Użycie parametrów') {
+            steps {
+                sh '''
+                    {
+                        echo "Buduję wersję: $APP_VERSION"
+                        echo "Wybrane środowisko: $DEPLOY_ENV"
+                    } >> build-info.txt
+                '''
+            }
+        }
 
         stage('Test') {
             steps {
@@ -58,20 +82,9 @@ pipeline {
             }
         }
 
-        stage('Użycie parametrów') {
-            steps {
-                sh """
-                    {
-                        echo "Buduję wersję: ${params.APP_VERSION}"
-                        echo "Wybrane środowisko: ${params.DEPLOY_ENV}"
-                    } >> build-info.txt
-                """
-            }
-        }
-
         stage('Deploy') {
             when {
-                expression { params.DEPLOY_ENV == 'dev' } 
+                expression { params.DEPLOY_ENV == 'dev' }
             }
             steps {
                 echo "Wdrażam wersję ${params.APP_VERSION} na środowisko ${params.DEPLOY_ENV}"
