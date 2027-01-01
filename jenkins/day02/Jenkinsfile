@@ -1,0 +1,40 @@
+pipeline {
+    agent any
+
+  
+    }
+
+    parameters {
+        string(
+            name: 'APP_VERSION',
+            defaultValue: '1.0.0',
+            description: 'Podaj numer wersji do zbudowania'
+        )
+       
+    }
+
+    stages {
+        stage('Walidacja') {
+            steps {
+                script {
+                    if (!(params.APP_VERSION ==~ /^\d+\.\d+\.\d+$/)) {
+                        error("BŁĄD WALIDACJI: Niepoprawny format APP_VERSION ('${params.APP_VERSION}'). Wymagany format to X.Y.Z (np. 1.0.0).")
+                    }
+                    echo "Walidacja poprawna: wersja ${params.APP_VERSION}"
+                }
+            }
+        }
+
+        stage('Budowanie obrazu') {
+            steps {
+                sh "docker build -f docker/day03/Dockerfile -t app:v1 ."
+            }
+        }
+
+       
+
+        
+    }
+
+
+}
