@@ -1,6 +1,7 @@
 services:
   jenkins:
     build: .
+    image: jenkins
     container_name: jenkins
     restart: always
     ports:
