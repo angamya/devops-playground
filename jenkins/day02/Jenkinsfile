@@ -1,16 +1,12 @@
 pipeline {
     agent any
 
-  
-    }
-
     parameters {
         string(
             name: 'APP_VERSION',
             defaultValue: '1.0.0',
             description: 'Podaj numer wersji do zbudowania'
         )
-       
     }
 
     stages {
@@ -27,14 +23,8 @@ pipeline {
 
         stage('Budowanie obrazu') {
             steps {
-                sh "docker build -f docker/day03/Dockerfile -t app:v1 ."
+                sh "docker build -f docker/day03/Dockerfile -t app:${params.APP_VERSION} ."
             }
         }
-
-       
-
-        
     }
-
-
 }
